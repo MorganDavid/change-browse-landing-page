@@ -36,17 +36,17 @@ custom domain and at `https://<user>.github.io/<repo>/`. Add each page to `sitem
 
 ## Going live
 
-The site is set up for GitHub Pages at `https://morgandavid.github.io/change-browse-landing-page/`
-(in `index.html`, `robots.txt` and `sitemap.xml`; social images and the canonical URL must be
-absolute).
+The site is served by GitHub Pages at `https://describebrowser.com/` (the `CNAME` file). The URL
+is also in `index.html`, `robots.txt` and `sitemap.xml`: social images and the canonical URL must
+be absolute.
 
 Downloads aren't out yet: where they will be, the page says "Coming soon". The GitHub links have
 `data-soon`, and `assets/js/soon.js` answers a click with a "Coming soon" alert. When the browser
 is public, give them the repository's address and remove `data-soon`.
 
 In the repository's **Settings › Pages**, deploy from the `main` branch, folder `/ (root)`.
-For a custom domain, add a `CNAME` file containing the domain, change the URLs above, and change
-the home link in `404.html` back to `/`.
+Under **Custom domain** enter `describebrowser.com`, and once the certificate is ready, tick
+**Enforce HTTPS**.
 
 ## Screenshots and the social image
 
