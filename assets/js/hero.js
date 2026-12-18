@@ -12,6 +12,7 @@
   var log = document.getElementById("term-log");
   var typedEl = document.getElementById("typed");
   var caret = document.getElementById("caret");
+  var wave = document.getElementById("wave");
   var steps = document.getElementById("steps").querySelectorAll("button");
   var toggle = document.getElementById("play-toggle");
 
@@ -30,11 +31,13 @@
     arc: "Describe restyled like Arc: tinted sidebar with pinned site tiles and the page set in as a card."
   };
 
-  var STEP = 6200;
+  var STEP = 7200;
   var TYPE_START = 400;
   var TYPE_MS = 32;
   var AFTER_TYPING = 350; // then the prompt is sent
-  var SWAP_AT = 2700;
+  var BUILD = 1600;  // the agent works this long after the prompt is sent
+  var REVEAL = 650;  // then the new look wipes in, left to right
+  var PASS = 800;    // one sweep of the light band while it works
   var FOCUS_HOLD = 900; // the browser keeps attention this long after the swap
   var CARET_BLINK = 530;
 
@@ -49,6 +52,7 @@
   var lastHistoryKey = "";
   var lastTyped = null;
   var lastStep = -1;
+  var firstHold = 2000; // on first load the typed prompt waits this long before it is sent
 
   // ---- Frames: one <picture> per look, stacked; only the top one is visible. ----
   var layers = { "default": shot.querySelector('[data-frame="default"]') };
@@ -96,29 +100,22 @@
     });
   }
 
-  function showFrame(name) {
-    if (name === shown) return;
-    var from = layers[shown];
-    var to = layers[name];
-    from.className = "layer is-under";
-    from.setAttribute("aria-hidden", "true");
-    from.querySelector("img").alt = "";
-    to.className = "layer is-entering";
-    void to.offsetWidth; // start the fade from the entering state
-    to.className = "layer is-on";
-    to.removeAttribute("aria-hidden");
-    to.querySelector("img").alt = ALT[name];
-    shown = name;
-    // The old look stays underneath until the new one has fully faded in.
-    var finished = false;
-    var finish = function (event) {
-      if (finished || (event && event.propertyName !== "opacity")) return;
-      finished = true;
-      to.removeEventListener("transitionend", finish);
-      if (from !== layers[shown]) from.className = "layer";
-    };
-    to.addEventListener("transitionend", finish);
-    setTimeout(finish, 1000);
+  // The look underneath and the one on top, which is clipped to the wipe's edge.
+  var stack = "";
+  function showFrames(under, top, edge) {
+    var key = under + "|" + top;
+    if (key !== stack) {
+      stack = key;
+      for (var name in layers) {
+        var layer = layers[name];
+        var on = name === top;
+        layer.className = on ? "layer is-on" : name === under ? "layer is-under" : "layer";
+        if (on) layer.removeAttribute("aria-hidden"); else layer.setAttribute("aria-hidden", "true");
+        layer.querySelector("img").alt = on ? ALT[name] : "";
+        if (!on) layer.style.clipPath = "";
+      }
+    }
+    layers[top].style.clipPath = edge < 1 ? "inset(0 " + ((1 - edge) * 100).toFixed(2) + "% 0 0)" : "";
   }
 
   // ---- The clock ----
@@ -128,11 +125,10 @@
     var local = t - step * STEP;
     var prompt = PROMPTS[i];
     var sentAt = TYPE_START + prompt.length * TYPE_MS + AFTER_TYPING;
-    return { step: step, i: i, local: local, prompt: prompt, sentAt: sentAt };
+    return { step: step, i: i, local: local, prompt: prompt, sentAt: sentAt, swapAt: sentAt + BUILD };
   }
 
-  function frameAt(p) {
-    if (p.local >= SWAP_AT) return FRAMES[p.i];
+  function previousFrame(p) {
     return p.step === 0 ? "default" : FRAMES[(p.i + PROMPTS.length - 1) % PROMPTS.length];
   }
 
@@ -140,7 +136,7 @@
     var p = phase(t);
     var local = p.local;
     var sent = local >= p.sentAt;
-    var working = sent && local < SWAP_AT;
+    var working = sent && local < p.swapAt + REVEAL;
 
     // Typing: one character at a time, or the whole prompt at once with reduced motion.
     var typed = "";
@@ -172,7 +168,7 @@
 
     // Attention moves from the agent to the browser while it works, and back once the new
     // look has landed: the terminal steps back and greys, the clay outline moves across.
-    var focusEnd = SWAP_AT + FOCUS_HOLD;
+    var focusEnd = p.swapAt + REVEAL + FOCUS_HOLD;
     var ramp = function (ms) {
       if (local >= p.sentAt && local <= focusEnd) return Math.min(1, (local - p.sentAt) / ms);
       if (local > focusEnd) return Math.max(0, 1 - (local - focusEnd) / ms);
@@ -189,9 +185,26 @@
     term.style.filter = grey ? "saturate(" + (1 - 0.85 * grey).toFixed(3) + ")" : "";
     term.style.setProperty("--fade", (1 - 0.45 * ramp(450)).toFixed(3));
 
-    var want = frameAt(p);
-    if (ready[want]) showFrame(want);
-    else requestFrames();
+    // The build: light passes over the old look, then the last pass wipes in the new one.
+    var before = previousFrame(p);
+    var after = FRAMES[p.i];
+    if (!ready[after]) requestFrames();
+    var edge = 0, x = -1, wash = 0;
+    if (local >= p.swapAt && ready[after]) {
+      var r = reduce ? 1 : Math.min(1, (local - p.swapAt) / REVEAL);
+      edge = r < 1 ? r * r * (3 - 2 * r) : 1;
+      x = r < 1 ? edge : -1;
+      wash = 1 - r;
+    } else if (sent && local < p.swapAt) {
+      // passes timed so the last one leaves just as the wipe begins
+      var u = (p.swapAt - local) / PASS;
+      x = 1.2 - (u - Math.floor(u)) * 1.4;
+      wash = Math.min(1, (local - p.sentAt) / 250);
+    }
+    if (edge > 0) showFrames(before, after, edge);
+    else showFrames(before, before, 1);
+    wave.style.opacity = reduce ? "0" : wash.toFixed(3);
+    wave.style.setProperty("--x", (x * 250).toFixed(1) + "%");
 
     if (p.i !== lastStep) {
       lastStep = p.i;
@@ -206,7 +219,13 @@
   function advance(dt) {
     var next = t + dt;
     var p = phase(t);
-    var swapTime = p.step * STEP + SWAP_AT;
+    var sendTime = p.step * STEP + p.sentAt;
+    if (firstHold > 0 && t < sendTime && next >= sendTime) {
+      var used = Math.min(firstHold, next - (sendTime - 1));
+      firstHold -= used;
+      next -= used;
+    }
+    var swapTime = p.step * STEP + p.swapAt;
     // If the next look hasn't loaded yet, the agent just takes longer.
     if (t < swapTime && next >= swapTime && !ready[FRAMES[p.i]]) {
       requestFrames();
@@ -245,8 +264,10 @@
   Array.prototype.forEach.call(steps, function (button, k) {
     button.addEventListener("click", function () {
       requestFrames();
+      firstHold = 0;
       var loop = STEP * PROMPTS.length;
-      t = Math.floor(t / loop) * loop + k * STEP + SWAP_AT + FOCUS_HOLD + 450;
+      var start = Math.floor(t / loop) * loop + k * STEP;
+      t = start + phase(start).swapAt + REVEAL + FOCUS_HOLD + 450;
       render(t);
     });
   });
