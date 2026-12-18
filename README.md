@@ -34,18 +34,19 @@ Put pages under `docs/` (e.g. `docs/index.html`, `docs/getting-started/index.htm
 add a `docs.css` for anything docs-specific. Keep links relative so the site works both on a
 custom domain and at `https://<user>.github.io/<repo>/`. Add each page to `sitemap.xml`.
 
-## Before going live
+## Going live
 
-Replace the placeholders:
+The site is set up for GitHub Pages at `https://morgandavid.github.io/change-browse-landing-page/`
+(in `index.html`, `robots.txt` and `sitemap.xml`; social images and the canonical URL must be
+absolute).
 
-- `https://describe.example/` → the real site URL (in `index.html`, `robots.txt`, `sitemap.xml`).
-  Social images and the canonical URL must be absolute.
-- `https://github.com/OWNER/REPO` → the browser's repository (in `index.html`). The Download
-  buttons point to `…/releases/latest`.
+Downloads aren't out yet: where they will be, the page says "Coming soon". The GitHub links have
+`data-soon`, and `assets/js/soon.js` answers a click with a "Coming soon" alert. When the browser
+is public, give them the repository's address and remove `data-soon`.
 
-Then in the repository's **Settings › Pages**, deploy from the `main` branch, folder `/ (root)`.
-For a custom domain, add a `CNAME` file containing the domain. Without one (a project site at
-`/<repo>/`), change the home link in `404.html` from `/` to `/<repo>/`.
+In the repository's **Settings › Pages**, deploy from the `main` branch, folder `/ (root)`.
+For a custom domain, add a `CNAME` file containing the domain, change the URLs above, and change
+the home link in `404.html` back to `/`.
 
 ## Screenshots and the social image
 

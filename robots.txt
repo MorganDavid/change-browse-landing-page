@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://describe.example/sitemap.xml
+Sitemap: https://morgandavid.github.io/change-browse-landing-page/sitemap.xml
