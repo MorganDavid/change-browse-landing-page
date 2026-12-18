@@ -1,16 +1,14 @@
-/* Hero demo: an agent takes five requests and the browser mock changes after each.
-   One timeline (t, in ms) drives everything; render(t) is a pure function of t,
-   so pausing, reduced motion and off-screen throttling are all just "stop advancing t". */
+/* Hero demo: an agent gets a request, then the screenshot of the real app changes to match.
+   One clock (t, in ms, growing for ever) drives the terminal; render(t) is a pure function of t
+   except for the frame swap, which happens when the frame that should show changes. */
 (function () {
   "use strict";
 
   var demo = document.getElementById("demo");
-  if (!demo) return;
+  var shot = document.getElementById("shot");
+  if (!demo || !shot) return;
 
-  var bwin = document.getElementById("bwin");
-  var veil = bwin.querySelector(".veil");
   var term = document.getElementById("term");
-  var termCard = document.getElementById("term-card");
   var log = document.getElementById("term-log");
   var typedEl = document.getElementById("typed");
   var caret = document.getElementById("caret");
@@ -18,84 +16,147 @@
   var toggle = document.getElementById("play-toggle");
 
   var PROMPTS = [
-    "Move the tab bar to the top",
-    "Add a home button",
-    "Make it feel warmer",
-    "Open my notes beside every page",
-    "Add a reading mode"
+    "Give me horizontal tabs",
+    "Give me a blast from the past: Windows 98",
+    "Give me Arc-style UI",
+    "Back to vertical tabs"
   ];
-  var STEP = 8900;                       // one request, start to finish
-  var TOTAL = PROMPTS.length * STEP + 2200; // plus a hold on the final state
-  var TYPE_MS = 38;                      // per character
-  var END_STATE = 4 * STEP + 8700;       // all five changes applied, agent idle
+  // The look each prompt leads to. The last one returns to the first, so the loop has no seam.
+  var FRAMES = ["horizontal", "win98", "arc", "default"];
+  var ALT = {
+    "default": "Describe with its default layout: vertical tabs in a sidebar on the left.",
+    horizontal: "Describe with horizontal tabs: address field and tabs in one row across the top.",
+    win98: "Describe restyled as Windows 98 Internet Explorer: blue title bar, File and Edit menus, large toolbar buttons, address bar and status bar.",
+    arc: "Describe restyled like Arc: tinted sidebar with pinned site tiles and the page set in as a card."
+  };
+
+  var STEP = 6200;
+  var TYPE_START = 400;
+  var TYPE_MS = 32;
+  var AFTER_TYPING = 350; // then the prompt is sent
+  var SWAP_AT = 2700;
+  var RING_IN = 200;
+  var RING_OUT = 400;
+  var CARET_BLINK = 530;
 
   var reduceQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
   var reduce = !!(reduceQuery && reduceQuery.matches);
 
-  var t = reduce ? END_STATE : 0;
-  var paused = reduce;
+  var t = 0;
+  var paused = reduce; // with reduced motion, nothing plays until asked
   var onScreen = true;
   var raf = 0;
   var last = 0;
   var lastHistoryKey = "";
   var lastTyped = null;
-  var lastApplied = -1;
   var lastStep = -1;
 
-  function clamp01(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+  // ---- Frames: one <picture> per look, stacked; only the top one is visible. ----
+  var layers = { "default": shot.querySelector('[data-frame="default"]') };
+  var ready = { "default": true };
+  var shown = "default";
+  var framesRequested = false;
+
+  function requestFrames() {
+    if (framesRequested) return;
+    framesRequested = true;
+    var model = layers["default"];
+    var rename = function (text, name) { return text.replace(/default-/g, name + "-"); };
+    FRAMES.forEach(function (name) {
+      if (layers[name]) return;
+      // Built from scratch, with every attribute set before the image starts loading.
+      var layer = document.createElement("picture");
+      layer.className = "layer";
+      layer.setAttribute("data-frame", name);
+      layer.setAttribute("aria-hidden", "true");
+      var sources = model.querySelectorAll("source");
+      for (var k = 0; k < sources.length; k++) {
+        var source = document.createElement("source");
+        source.type = sources[k].type;
+        source.sizes = sources[k].sizes;
+        source.srcset = rename(sources[k].getAttribute("srcset"), name);
+        layer.appendChild(source);
+      }
+      var original = model.querySelector("img");
+      var img = document.createElement("img");
+      img.width = original.width;
+      img.height = original.height;
+      img.alt = "";
+      img.decoding = "async";
+      img.src = rename(original.getAttribute("src"), name);
+      layer.appendChild(img);
+      shot.insertBefore(layer, shot.firstChild);
+      layers[name] = layer;
+      var done = function () { ready[name] = true; };
+      var loaded = function () {
+        if (img.decode) img.decode().then(done, done);
+        else done();
+      };
+      if (img.complete && img.naturalWidth) loaded();
+      else img.addEventListener("load", loaded, { once: true });
+    });
+  }
+
+  function showFrame(name) {
+    if (name === shown) return;
+    var from = layers[shown];
+    var to = layers[name];
+    from.className = "layer is-under";
+    from.setAttribute("aria-hidden", "true");
+    from.querySelector("img").alt = "";
+    to.className = "layer is-entering";
+    void to.offsetWidth; // start the fade from the entering state
+    to.className = "layer is-on";
+    to.removeAttribute("aria-hidden");
+    to.querySelector("img").alt = ALT[name];
+    shown = name;
+    // The old look stays underneath until the new one has fully faded in.
+    var finished = false;
+    var finish = function (event) {
+      if (finished || (event && event.propertyName !== "opacity")) return;
+      finished = true;
+      to.removeEventListener("transitionend", finish);
+      if (from !== layers[shown]) from.className = "layer";
+    };
+    to.addEventListener("transitionend", finish);
+    setTimeout(finish, 1000);
+  }
+
+  // ---- The clock ----
+  function phase(t) {
+    var step = Math.floor(t / STEP);
+    var i = step % PROMPTS.length;
+    var local = t - step * STEP;
+    var prompt = PROMPTS[i];
+    var sentAt = TYPE_START + prompt.length * TYPE_MS + AFTER_TYPING;
+    return { step: step, i: i, local: local, prompt: prompt, sentAt: sentAt };
+  }
+
+  function frameAt(p) {
+    if (p.local >= SWAP_AT) return FRAMES[p.i];
+    return p.step === 0 ? "default" : FRAMES[(p.i + PROMPTS.length - 1) % PROMPTS.length];
+  }
 
   function render(t) {
-    var i = Math.min(PROMPTS.length - 1, Math.floor(t / STEP));
-    var local = t - i * STEP;
-    var prompt = PROMPTS[i];
-    var chars = Math.min(prompt.length, Math.floor(local / TYPE_MS));
-    var typedDone = chars >= prompt.length;
-    var wStart = prompt.length * TYPE_MS + 2500; // the agent starts working
-    var applied = local > 6000 ? i + 1 : i;
-    var working = local >= wStart && local <= 6000;
-    var focused = local >= wStart && local <= 8000; // attention on the browser
+    var p = phase(t);
+    var local = p.local;
+    var sent = local >= p.sentAt;
+    var working = sent && local < SWAP_AT;
 
-    function ramp(ms) {
-      if (focused) return clamp01((local - wStart) / ms);
-      if (local > 8000) return clamp01(1 - (local - 8000) / ms);
-      return 0;
+    // Typing: one character at a time, or the whole prompt at once with reduced motion.
+    var typed = "";
+    if (!sent && local >= TYPE_START) {
+      typed = reduce ? p.prompt : p.prompt.slice(0, Math.floor((local - TYPE_START) / TYPE_MS));
     }
-    var fB = ramp(400);
-    var fM = ramp(220);
-    var fE = fM * fM * (3 - 2 * fM);
-    var ring = ramp(300);
+    if (typed !== lastTyped) { lastTyped = typed; typedEl.textContent = typed; }
+    var typing = local >= TYPE_START && !sent && typed.length < p.prompt.length;
+    caret.style.opacity = working ? "0" : typing || reduce ? "1" : (Math.floor(local / CARET_BLINK) % 2 ? "0" : "1");
 
-    // Browser: nudges forward, rings, and pulses while it is rebuilt.
-    bwin.style.transform = "translate(" + (16 * fE).toFixed(1) + "px," + (-12 * fE).toFixed(1) + "px)";
-    bwin.style.outlineColor = "rgba(217,119,87," + ring.toFixed(3) + ")";
-    veil.style.opacity = working && !reduce
-      ? (0.16 * (0.5 - 0.5 * Math.cos(2 * Math.PI * Math.max(0, local - wStart) / 1000))).toFixed(3)
-      : "0";
-
-    // Agent: steps back and desaturates while the browser has attention.
-    var termOp = focused
-      ? 1 - 0.3 * clamp01((local - wStart) / 450)
-      : local > 8000 ? 0.7 + 0.3 * clamp01((local - 8000) / 300) : 1;
-    term.style.opacity = termOp.toFixed(3);
-    term.style.transform = "translate(" + (-28 * fE).toFixed(1) + "px," + (22 * fE).toFixed(1) + "px)";
-    term.style.filter = fB > 0 ? "saturate(" + (1 - 0.85 * fB).toFixed(3) + ")" : "";
-    termCard.style.outlineColor = "rgba(217,119,87," + (1 - ring).toFixed(3) + ")";
-
-    // Browser state after `applied` changes.
-    if (applied !== lastApplied) {
-      lastApplied = applied;
-      var a = applied;
-      bwin.classList.toggle("is-top", a >= 1);
-      bwin.classList.toggle("has-home", a >= 2);
-      bwin.classList.toggle("is-warm", a >= 3);
-      bwin.classList.toggle("has-notes", a === 4);
-      bwin.classList.toggle("is-reading", a >= 5);
-    }
-
-    // Past requests (last three).
-    var sent = local >= wStart ? i + 1 : i;
-    var history = PROMPTS.slice(Math.max(0, sent - 3), sent);
-    var key = history.join("|");
+    // Past requests (last three), the one just sent included.
+    var count = p.step + (sent ? 1 : 0);
+    var history = [];
+    for (var k = Math.max(0, count - 3); k < count; k++) history.push(PROMPTS[k % PROMPTS.length]);
+    var key = count + "|" + history.join("|");
     if (key !== lastHistoryKey) {
       lastHistoryKey = key;
       while (log.children.length > 1) log.removeChild(log.lastChild);
@@ -108,66 +169,88 @@
         log.appendChild(row);
       });
     }
+    term.classList.toggle("is-working", working);
 
-    // What is being typed.
-    var typed = local >= wStart + 120 ? "" : prompt.slice(0, chars);
-    if (typed !== lastTyped) { lastTyped = typed; typedEl.textContent = typed; }
-    typedEl.style.opacity = (local >= wStart ? clamp01(1 - (local - wStart) / 120) : 1).toFixed(3);
-    caret.style.opacity = typedDone && Math.floor(t / 500) % 2 ? "0" : "1";
+    // The window's clay ring: on while the agent works, off after the new look appears.
+    var ring = 0;
+    if (working) ring = Math.min(1, (local - p.sentAt) / RING_IN);
+    else if (local >= SWAP_AT) ring = Math.max(0, 1 - (local - SWAP_AT) / RING_OUT);
+    shot.style.setProperty("--ring", ring.toFixed(3));
 
-    if (i !== lastStep) {
-      lastStep = i;
-      for (var k = 0; k < steps.length; k++) {
-        steps[k].className = k === i ? "is-current" : k < i ? "is-done" : "";
+    showFrame(frameAt(p));
+
+    if (p.i !== lastStep) {
+      lastStep = p.i;
+      for (var s = 0; s < steps.length; s++) {
+        steps[s].className = s === p.i ? "is-current" : s < p.i ? "is-done" : "";
       }
     }
   }
 
+  function advance(dt) {
+    var next = t + dt;
+    var p = phase(t);
+    var swapTime = p.step * STEP + SWAP_AT;
+    // If the next look hasn't loaded yet, the agent just takes longer.
+    if (t < swapTime && next >= swapTime && !ready[FRAMES[p.i]]) {
+      requestFrames();
+      next = swapTime - 1;
+    }
+    t = next;
+  }
+
   function frame(now) {
     raf = 0;
-    var dt = last ? Math.min(now - last, 100) : 0; // cap jumps after a stall
+    var dt = last ? Math.min(now - last, 100) : 0; // no jump after a stall
     last = now;
-    t = (t + dt) % TOTAL;
+    advance(dt);
     render(t);
     schedule();
   }
 
   function schedule() {
-    if (!raf && !paused && onScreen && !document.hidden) {
-      raf = requestAnimationFrame(frame);
-    } else if (raf && (paused || !onScreen || document.hidden)) {
-      cancelAnimationFrame(raf);
-      raf = 0;
-    }
+    var run = !paused && onScreen && !document.hidden;
+    if (run && !raf) raf = requestAnimationFrame(frame);
+    if (!run && raf) { cancelAnimationFrame(raf); raf = 0; }
     if (!raf) last = 0;
   }
 
   function setPaused(p) {
     paused = p;
     toggle.textContent = p ? "Play" : "Pause";
-    toggle.setAttribute("aria-label", p ? "Play animation" : "Pause animation");
+    toggle.setAttribute("aria-label", p ? "Play the demo" : "Pause the demo");
+    if (!p) requestFrames();
     schedule();
   }
 
   toggle.addEventListener("click", function () { setPaused(!paused); });
-
   document.addEventListener("visibilitychange", schedule);
 
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(function (entries) {
       onScreen = entries[0].isIntersecting;
       schedule();
-    }).observe(demo);
+    }, { threshold: 0.25 }).observe(demo);
   }
 
   if (reduceQuery) {
     var onReduce = function () {
       reduce = reduceQuery.matches;
-      if (reduce) { t = END_STATE; render(t); setPaused(true); }
-      else setPaused(false);
+      setPaused(reduce);
     };
     if (reduceQuery.addEventListener) reduceQuery.addEventListener("change", onReduce);
     else if (reduceQuery.addListener) reduceQuery.addListener(onReduce);
+  }
+
+  // The other looks load once the page has, when the browser is idle. Not with reduced
+  // motion: then only on the first Play.
+  if (!reduce) {
+    var later = function () {
+      if (window.requestIdleCallback) requestIdleCallback(requestFrames, { timeout: 2000 });
+      else setTimeout(requestFrames, 1200);
+    };
+    if (document.readyState === "complete") later();
+    else window.addEventListener("load", later);
   }
 
   render(t);

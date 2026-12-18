@@ -1,0 +1,8 @@
+{
+  "$schema": "../../../../reference/schemas/mod.schema.json",
+  "title": "Arc frame",
+  "description": "A strip of the window's colour around the page, so that it sits like a card.",
+  "type": "view",
+  "entry": "main.js",
+  "core": "1"
+}

@@ -1,0 +1,6 @@
+{
+  "$schema": "../../reference/schemas/config.schema.json",
+  "name": "Arc style",
+  "description": "A coloured frame, favourites as tiles, and the page as a card.",
+  "theme": { "light": "arc", "dark": "arc" }
+}

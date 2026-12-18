@@ -10,6 +10,7 @@
   <meta name="color-scheme" content="light">
 
   <link rel="preload" href="assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" as="image" type="image/avif" fetchpriority="high" imagesrcset="assets/img/shots/default-720.avif 720w, assets/img/shots/default-1080.avif 1080w, assets/img/shots/default-1440.avif 1440w, assets/img/shots/default-1920.avif 1920w" imagesizes="(min-width: 1120px) 960px, (min-width: 641px) 100vw, 150vw">
   <link rel="stylesheet" href="assets/css/base.css">
   <link rel="stylesheet" href="assets/css/home.css">
   <script src="assets/js/hero.js" defer></script>
@@ -26,7 +27,7 @@
   <meta property="og:image" content="https://describe.example/assets/img/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Describe your ideal browser. An AI agent changing a browser's layout.">
+  <meta property="og:image:alt" content="Describe your ideal browser. The Describe browser restyled as Internet Explorer on Windows 98.">
   <meta name="twitter:card" content="summary_large_image">
 
   <script type="application/ld+json">
@@ -39,6 +40,7 @@
     "operatingSystem": "macOS",
     "url": "https://describe.example/",
     "image": "https://describe.example/assets/img/og.png",
+    "screenshot": "https://describe.example/assets/img/shots/default-1440.webp",
     "isAccessibleForFree": true,
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
     "codeRepository": "https://github.com/OWNER/REPO"
@@ -85,62 +87,14 @@
               </div>
             </div>
 
-            <!-- Animated demo. Decorative for screen readers: the figure's label says what it shows. -->
-            <div class="demo" id="demo" role="img" aria-label="Animation: someone asks an AI agent to move the tab bar to the top, add a home button, make it feel warmer, open notes beside every page and add a reading mode, and the browser changes after each request.">
-              <div class="bwin-wrap" aria-hidden="true">
-                <div class="bwin" id="bwin">
-                  <div class="veil"></div>
-                  <div class="chrome">
-                    <div class="lights"><span></span><span></span><span></span></div>
-                    <div class="navbtns">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
-                    </div>
-                    <div class="home"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg></span></div>
-                    <div class="toptabs">
-                      <div class="tab is-active"><span class="fav c-blue"></span>plan.example.com</div>
-                      <div class="tab"><span class="fav c-red"></span>Inbox</div>
-                      <div class="tab"><span class="fav c-amber"></span>Recipes</div>
-                      <div class="tab"><span class="fav c-violet"></span>Review notes</div>
-                    </div>
-                    <div class="urlbar"><div>plan.example.com</div></div>
-                  </div>
-                  <div class="body">
-                    <div class="sidetabs">
-                      <div class="sidetabs-inner">
-                        <div class="tab is-active"><span class="fav c-blue"></span>Q4 plan</div>
-                        <div class="tab"><span class="fav c-red"></span>Inbox</div>
-                        <div class="tab"><span class="fav c-amber"></span>Recipes</div>
-                        <div class="tab"><span class="fav c-violet"></span>Review notes</div>
-                      </div>
-                    </div>
-                    <div class="panes">
-                      <div class="page">
-                        <div class="page-inner">
-                          <div class="page-head">
-                            <div class="bar bar-logo"></div>
-                            <div class="page-links"><div class="bar bar-link"></div><div class="bar bar-link"></div><div class="bar bar-link"></div></div>
-                          </div>
-                          <div class="page-img"></div>
-                          <div class="page-lines">
-                            <div class="bar" style="width:30.6cqw"></div>
-                            <div class="bar" style="width:44.4cqw"></div>
-                            <div class="bar" style="width:38.9cqw"></div>
-                            <div class="bar" style="width:41.7cqw"></div>
-                          </div>
-                        </div>
-                      </div>
-                      <div class="notes">
-                        <div class="notes-inner">
-                          <div class="notes-title">Notes</div>
-                          <div class="note"><span class="c-blue"></span><div><i></i><i></i></div></div>
-                          <div class="note"><span class="c-red"></span><div><i></i><i></i></div></div>
-                          <div class="note"><span class="c-violet"></span><div><i></i><i></i></div></div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+            <!-- Real screenshots of the app. hero.js adds the other looks once the page has loaded. -->
+            <div class="demo" id="demo" role="group" aria-label="Demo: requests to an AI agent, and the browser after each">
+              <div class="shot" id="shot">
+                <picture class="layer is-on" data-frame="default">
+                  <source type="image/avif" srcset="assets/img/shots/default-720.avif 720w, assets/img/shots/default-1080.avif 1080w, assets/img/shots/default-1440.avif 1440w, assets/img/shots/default-1920.avif 1920w" sizes="(min-width: 1120px) 960px, (min-width: 641px) 100vw, 150vw">
+                  <source type="image/webp" srcset="assets/img/shots/default-720.webp 720w, assets/img/shots/default-1080.webp 1080w, assets/img/shots/default-1440.webp 1440w, assets/img/shots/default-1920.webp 1920w" sizes="(min-width: 1120px) 960px, (min-width: 641px) 100vw, 150vw">
+                  <img src="assets/img/shots/default-1440.webp" width="2400" height="1500" alt="Describe with its default layout: vertical tabs in a sidebar on the left." fetchpriority="high" decoding="async">
+                </picture>
               </div>
 
               <div class="term" id="term" aria-hidden="true">
@@ -161,11 +115,65 @@
             </div>
 
             <div class="hero-controls">
-              <div class="steps" id="steps" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+              <div class="steps" id="steps" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
               <button class="play-toggle" id="play-toggle" type="button" aria-controls="demo">Pause</button>
             </div>
           </div>
         </div>
+      </div>
+    </section>
+
+    <section class="looks-section" id="looks" aria-labelledby="looks-title">
+      <div class="container">
+        <h2 id="looks-title">One browser. Three prompts.</h2>
+        <p class="looks-sub">The same app in every picture, with different mods. Ask your agent for any of these, or for something nobody has built yet.</p>
+        <ul class="looks">
+          <li>
+            <figure class="look">
+              <figcaption>
+                <p class="look-prompt"><q>Give me horizontal tabs</q></p>
+                <p class="look-caption">Tabs, address field and controls in a single row.</p>
+              </figcaption>
+              <div class="look-shot">
+                <picture>
+                  <source type="image/avif" srcset="assets/img/shots/horizontal-crop-480.avif 480w, assets/img/shots/horizontal-crop-720.avif 720w, assets/img/shots/horizontal-crop-1080.avif 1080w, assets/img/shots/horizontal-crop-1440.avif 1440w" sizes="(min-width: 900px) 400px, (min-width: 600px) 56vw, 110vw">
+                  <source type="image/webp" srcset="assets/img/shots/horizontal-crop-480.webp 480w, assets/img/shots/horizontal-crop-720.webp 720w, assets/img/shots/horizontal-crop-1080.webp 1080w, assets/img/shots/horizontal-crop-1440.webp 1440w" sizes="(min-width: 900px) 400px, (min-width: 600px) 56vw, 110vw">
+                  <img src="assets/img/shots/horizontal-crop-720.webp" width="1440" height="960" loading="lazy" decoding="async" alt="Close-up of the browser with a single top row: window buttons, back, forward and reload, then the tabs with the address in the one that is open.">
+                </picture>
+              </div>
+            </figure>
+          </li>
+          <li>
+            <figure class="look">
+              <figcaption>
+                <p class="look-prompt"><q>Give me a blast from the past: Windows 98</q></p>
+                <p class="look-caption">Title bar, menus, toolbar buttons, status bar. All of it.</p>
+              </figcaption>
+              <div class="look-shot">
+                <picture>
+                  <source type="image/avif" srcset="assets/img/shots/win98-crop-480.avif 480w, assets/img/shots/win98-crop-720.avif 720w, assets/img/shots/win98-crop-1080.avif 1080w, assets/img/shots/win98-crop-1440.avif 1440w" sizes="(min-width: 900px) 400px, (min-width: 600px) 56vw, 110vw">
+                  <source type="image/webp" srcset="assets/img/shots/win98-crop-480.webp 480w, assets/img/shots/win98-crop-720.webp 720w, assets/img/shots/win98-crop-1080.webp 1080w, assets/img/shots/win98-crop-1440.webp 1440w" sizes="(min-width: 900px) 400px, (min-width: 600px) 56vw, 110vw">
+                  <img src="assets/img/shots/win98-crop-720.webp" width="1440" height="960" loading="lazy" decoding="async" alt="Close-up of the browser styled as Internet Explorer on Windows 98: blue title bar, File, Edit and View menus, Back, Forward, Stop, Refresh and Home buttons, and an Address bar.">
+                </picture>
+              </div>
+            </figure>
+          </li>
+          <li>
+            <figure class="look">
+              <figcaption>
+                <p class="look-prompt"><q>Give me Arc-style UI</q></p>
+                <p class="look-caption">Pinned sites as tiles, a tinted sidebar, the page as a card.</p>
+              </figcaption>
+              <div class="look-shot">
+                <picture>
+                  <source type="image/avif" srcset="assets/img/shots/arc-crop-480.avif 480w, assets/img/shots/arc-crop-720.avif 720w, assets/img/shots/arc-crop-1080.avif 1080w, assets/img/shots/arc-crop-1440.avif 1440w" sizes="(min-width: 900px) 400px, (min-width: 600px) 56vw, 110vw">
+                  <source type="image/webp" srcset="assets/img/shots/arc-crop-480.webp 480w, assets/img/shots/arc-crop-720.webp 720w, assets/img/shots/arc-crop-1080.webp 1080w, assets/img/shots/arc-crop-1440.webp 1440w" sizes="(min-width: 900px) 400px, (min-width: 600px) 56vw, 110vw">
+                  <img src="assets/img/shots/arc-crop-720.webp" width="1440" height="960" loading="lazy" decoding="async" alt="Close-up of the browser styled like Arc: a lavender sidebar with pinned site tiles above the tab list, and the web page set in from the window's edge.">
+                </picture>
+              </div>
+            </figure>
+          </li>
+        </ul>
       </div>
     </section>
 

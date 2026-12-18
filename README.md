@@ -20,6 +20,8 @@ assets/css/home.css     Landing page only
 assets/js/hero.js       Hero animation (pauses off-screen, in background tabs and for reduced motion)
 assets/fonts/           Self-hosted Inter (variable, Latin subset)
 assets/img/og.png       Social sharing image, 1200×630
+assets/img/shots/       Real screenshots of the browser, AVIF and WebP
+tools/screenshots/      How to retake them, and the Arc-style config they use
 favicon.svg, favicon-32.png, apple-touch-icon.png
 robots.txt, sitemap.xml
 .nojekyll               Serve files as-is, no Jekyll processing
@@ -45,7 +47,6 @@ Then in the repository's **Settings › Pages**, deploy from the `main` branch, 
 For a custom domain, add a `CNAME` file containing the domain. Without one (a project site at
 `/<repo>/`), change the home link in `404.html` from `/` to `/<repo>/`.
 
-## Regenerating the social image
+## Screenshots and the social image
 
-`assets/img/og.png` is a 1200×630 screenshot of the top of the page in its finished state
-(reduced motion). Retake it after changing the hero.
+See `tools/screenshots/README.md`.
