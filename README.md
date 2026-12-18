@@ -1,0 +1,51 @@
+# Describe website
+
+Landing page (and, later, docs) for Describe. Plain HTML, CSS and JavaScript: no build step.
+Hosted on GitHub Pages.
+
+## Run locally
+
+```sh
+python3 -m http.server 8000
+# open http://localhost:8000
+```
+
+## Layout
+
+```
+index.html              Landing page
+404.html                Served by GitHub Pages for missing paths (self-contained)
+assets/css/base.css     Shared: tokens, font, reset, buttons, header, footer
+assets/css/home.css     Landing page only
+assets/js/hero.js       Hero animation (pauses off-screen, in background tabs and for reduced motion)
+assets/fonts/           Self-hosted Inter (variable, Latin subset)
+assets/img/og.png       Social sharing image, 1200×630
+favicon.svg, favicon-32.png, apple-touch-icon.png
+robots.txt, sitemap.xml
+.nojekyll               Serve files as-is, no Jekyll processing
+```
+
+## Adding docs
+
+Put pages under `docs/` (e.g. `docs/index.html`, `docs/getting-started/index.html`), link
+`../assets/css/base.css` (adjust depth) for the shared header, footer, type and buttons, and
+add a `docs.css` for anything docs-specific. Keep links relative so the site works both on a
+custom domain and at `https://<user>.github.io/<repo>/`. Add each page to `sitemap.xml`.
+
+## Before going live
+
+Replace the placeholders:
+
+- `https://describe.example/` → the real site URL (in `index.html`, `robots.txt`, `sitemap.xml`).
+  Social images and the canonical URL must be absolute.
+- `https://github.com/OWNER/REPO` → the browser's repository (in `index.html`). The Download
+  buttons point to `…/releases/latest`.
+
+Then in the repository's **Settings › Pages**, deploy from the `main` branch, folder `/ (root)`.
+For a custom domain, add a `CNAME` file containing the domain. Without one (a project site at
+`/<repo>/`), change the home link in `404.html` from `/` to `/<repo>/`.
+
+## Regenerating the social image
+
+`assets/img/og.png` is a 1200×630 screenshot of the top of the page in its finished state
+(reduced motion). Retake it after changing the hero.
