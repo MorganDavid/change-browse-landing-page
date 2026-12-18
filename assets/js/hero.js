@@ -12,7 +12,7 @@
   var log = document.getElementById("term-log");
   var typedEl = document.getElementById("typed");
   var caret = document.getElementById("caret");
-  var steps = document.getElementById("steps").children;
+  var steps = document.getElementById("steps").querySelectorAll("button");
   var toggle = document.getElementById("play-toggle");
 
   var PROMPTS = [
@@ -35,8 +35,7 @@
   var TYPE_MS = 32;
   var AFTER_TYPING = 350; // then the prompt is sent
   var SWAP_AT = 2700;
-  var RING_IN = 200;
-  var RING_OUT = 400;
+  var FOCUS_HOLD = 900; // the browser keeps attention this long after the swap
   var CARET_BLINK = 530;
 
   var reduceQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
@@ -87,7 +86,7 @@
       layer.appendChild(img);
       shot.insertBefore(layer, shot.firstChild);
       layers[name] = layer;
-      var done = function () { ready[name] = true; };
+      var done = function () { ready[name] = true; if (paused) render(t); };
       var loaded = function () {
         if (img.decode) img.decode().then(done, done);
         else done();
@@ -171,18 +170,35 @@
     }
     term.classList.toggle("is-working", working);
 
-    // The window's clay ring: on while the agent works, off after the new look appears.
-    var ring = 0;
-    if (working) ring = Math.min(1, (local - p.sentAt) / RING_IN);
-    else if (local >= SWAP_AT) ring = Math.max(0, 1 - (local - SWAP_AT) / RING_OUT);
+    // Attention moves from the agent to the browser while it works, and back once the new
+    // look has landed: the terminal steps back and greys, the clay outline moves across.
+    var focusEnd = SWAP_AT + FOCUS_HOLD;
+    var ramp = function (ms) {
+      if (local >= p.sentAt && local <= focusEnd) return Math.min(1, (local - p.sentAt) / ms);
+      if (local > focusEnd) return Math.max(0, 1 - (local - focusEnd) / ms);
+      return 0;
+    };
+    var grey = ramp(400);
+    var move = ramp(220);
+    var ease = reduce ? 0 : move * move * (3 - 2 * move);
+    var ring = ramp(300);
     shot.style.setProperty("--ring", ring.toFixed(3));
+    shot.style.transform = ease ? "translate(" + (16 * ease).toFixed(1) + "px," + (-12 * ease).toFixed(1) + "px)" : "";
+    term.style.setProperty("--ring", (1 - ring).toFixed(3));
+    term.style.transform = ease ? "translate(" + (-28 * ease).toFixed(1) + "px," + (22 * ease).toFixed(1) + "px)" : "";
+    term.style.filter = grey ? "saturate(" + (1 - 0.85 * grey).toFixed(3) + ")" : "";
+    term.style.setProperty("--fade", (1 - 0.45 * ramp(450)).toFixed(3));
 
-    showFrame(frameAt(p));
+    var want = frameAt(p);
+    if (ready[want]) showFrame(want);
+    else requestFrames();
 
     if (p.i !== lastStep) {
       lastStep = p.i;
       for (var s = 0; s < steps.length; s++) {
         steps[s].className = s === p.i ? "is-current" : s < p.i ? "is-done" : "";
+        if (s === p.i) steps[s].setAttribute("aria-current", "step");
+        else steps[s].removeAttribute("aria-current");
       }
     }
   }
@@ -224,6 +240,16 @@
   }
 
   toggle.addEventListener("click", function () { setPaused(!paused); });
+
+  // A dot jumps to the moment its look appears; the loop carries on from there.
+  Array.prototype.forEach.call(steps, function (button, k) {
+    button.addEventListener("click", function () {
+      requestFrames();
+      var loop = STEP * PROMPTS.length;
+      t = Math.floor(t / loop) * loop + k * STEP + SWAP_AT + FOCUS_HOLD + 450;
+      render(t);
+    });
+  });
   document.addEventListener("visibilitychange", schedule);
 
   if ("IntersectionObserver" in window) {
