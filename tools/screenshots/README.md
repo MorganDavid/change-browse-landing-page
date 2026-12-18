@@ -1,6 +1,6 @@
 # Retaking the screenshots
 
-The hero and the "You can change almost anything." section use real screenshots of the browser
+The hero and the "Describe has no settings menus." section use real screenshots of the browser
 (the change-browse repo), in `assets/img/shots/`. To retake them:
 
 1. Make a work folder and set `SHOTS_DIR` to it, and `CHANGE_BROWSE_REPO` to the browser's checkout
