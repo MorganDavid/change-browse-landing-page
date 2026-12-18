@@ -19,7 +19,7 @@
     "Give me horizontal tabs",
     "Give me a blast from the past: Windows 98",
     "Give me Arc-style UI",
-    "Back to vertical tabs"
+    "Undo all my changes"
   ];
   // The look each prompt leads to. The last one returns to the first, so the loop has no seam.
   var FRAMES = ["horizontal", "win98", "arc", "default"];
