@@ -1,0 +1,34 @@
+--- /private/tmp/claude-501/s/893601132264/scratchpad/shots/arc-main.js.orig	2026-12-18 12:04:52
++++ /private/tmp/claude-501/s/893601132264/scratchpad/shots/setup-arc/configs/main/mods/vertical-tabs/main.js	2026-12-18 12:04:52
+@@ -16,11 +16,20 @@
+   renderWithRightClickMenu,
+ } from "core/component-library";
+ import { readFromDataMod } from "core/data";
+-import { closeTab, getOpenTabs, getShownTab, openTab, reloadTab, showTab } from "core/tabs";
++import { closeTab, getOpenTabs, getShownTab, navigateTab, openTab, reloadTab, showTab } from "core/tabs";
+ import { getTheme } from "core/theme";
+ import { IconButton, ListRow, SiteIcon, TextField, TextFieldState } from "core/ui";
+ import { AddressField } from "./address-field.js";
+ import { END, isAmongPins, PIN_ZONE, planDrop } from "./dropping.js";
++
++const HOME = "https://duckduckgo.com/";
++
++/** Goes to the home page, DuckDuckGo, in the tab on screen, or in a new tab if there is none. */
++function renderHomeButton() {
++  const tab = getShownTab();
++  return IconButton.new("home", "house").small().tooltip("Home")
++    .on_click(() => (tab ? navigateTab(tab.id, HOME) : openTab(HOME)));
++}
+ 
+ const PINNED_TABS_IN_A_ROW = 3;
+ /** How far the mouse must go, so that a click with an unsteady hand moves nothing. */
+@@ -175,7 +184,8 @@
+         .child(div().flex_1())
+         .child(h_flex().flex_none().gap(4).on_mouse_down("left", keepPress)
+           .child(renderBackAndForwardButtons())
+-          .child(renderReloadButton())))
++          .child(renderReloadButton())
++          .child(renderHomeButton())))
+       .child(div().flex_none().px(10).child(this.addressField.render()));
+   }
+ 

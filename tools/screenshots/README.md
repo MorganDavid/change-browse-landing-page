@@ -1,6 +1,6 @@
 # Retaking the screenshots
 
-The hero and the "One browser. Three prompts." section use real screenshots of the browser
+The hero and the "You can change almost anything." section use real screenshots of the browser
 (the change-browse repo), in `assets/img/shots/`. To retake them:
 
 1. Make a work folder and set `SHOTS_DIR` to it, and `CHANGE_BROWSE_REPO` to the browser's checkout
@@ -16,8 +16,12 @@ The hero and the "One browser. Three prompts." section use real screenshots of t
 5. `./shoot.sh <name>` opens a 1200×750 window, brings it to the front, and captures it without a
    shadow to `"$SHOTS_DIR/<name>.png"` (2400×1500). The terminal needs Screen Recording and
    Accessibility permission.
-6. `node export.js` (with `sharp` installed) writes the AVIF and WebP sizes to `assets/img/shots/`.
-7. `og.html` is the social image: render it at 1200×630 to `assets/img/og.png`.
+6. The home-button frame (`arc-home.png`) is the Arc setup with `arc-home-button.diff` applied to
+   its `mods/vertical-tabs/main.js`, after pressing the new home button so DuckDuckGo is showing.
+   Undo the diff afterwards.
+7. `node export.js [name...]` (with `sharp` installed) writes the AVIF and WebP sizes to
+   `assets/img/shots/`, for every frame or only the ones named.
+8. `og.html` is the social image: render it at 1200×630 to `assets/img/og.png`.
 
 `arc-config/` is a mock-up for the website: the vertical-tabs template with a lavender theme,
 favourites as tiles, a "Clear" divider, space dots, and an `arc-frame` mod that sets the page in

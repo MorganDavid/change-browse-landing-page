@@ -19,16 +19,18 @@
   var PROMPTS = [
     "Give me horizontal tabs",
     "Give me a blast from the past: Windows 98",
-    "Give me Arc-style UI",
+    "Arc is gone! Make me a replacement",
+    "Give me a home button that links to DuckDuckGo",
     "Undo all my changes"
   ];
   // The look each prompt leads to. The last one returns to the first, so the loop has no seam.
-  var FRAMES = ["horizontal", "win98", "arc", "default"];
+  var FRAMES = ["horizontal", "win98", "arc", "home", "default"];
   var ALT = {
     "default": "Describe with its default layout: vertical tabs in a sidebar on the left.",
     horizontal: "Describe with horizontal tabs: address field and tabs in one row across the top.",
     win98: "Describe restyled as Windows 98 Internet Explorer: blue title bar, File and Edit menus, large toolbar buttons, address bar and status bar.",
-    arc: "Describe restyled like Arc: tinted sidebar with pinned site tiles and the page set in as a card."
+    arc: "Describe restyled like Arc: tinted sidebar with pinned site tiles and the page set in as a card.",
+    home: "The Arc-style browser with a new home button beside reload, showing DuckDuckGo."
   };
 
   var STEP = 7200;
