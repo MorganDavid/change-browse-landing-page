@@ -246,7 +246,7 @@
 }
 
 /* ---------- Three looks ---------- */
-.looks-section { padding-top: 72px; }
+.looks-section { padding-top: 96px; }
 .looks-section h2,
 .how h2,
 .features h2,
@@ -344,7 +344,7 @@
    Two separate things joined by one line: the sealed browser core (ink, like the
    closing card) and the configuration scripts your agent writes (paper). Side by
    side on wide screens, stacked with an upright line on narrow ones. */
-.how { padding-top: 96px; }
+.how { padding-top: 72px; }
 .how-sub {
   margin-top: 12px;
   max-width: 52ch;
@@ -432,6 +432,23 @@
   font-weight: 600;
   letter-spacing: -0.01em;
 }
+/* A part that links out (GPUI): the whole chip is the link, with a small arrow */
+.how-group li:has(.how-ext) { padding: 0; }
+.how-ext {
+  flex: 1;
+  align-self: stretch;
+  display: flex; align-items: center; gap: 6px;
+  padding: 0 14px;
+  border-radius: inherit;
+  color: inherit;
+  text-decoration: none;
+  transition: background-color .15s;
+}
+.how-ext svg { width: 14px; height: 14px; opacity: .6; transition: opacity .15s, transform .15s; }
+.how-ext:hover { color: inherit; background: rgba(255, 255, 255, .08); }
+.how-ext:hover svg { opacity: 1; transform: translate(1px, -1px); }
+.how-ext:focus-visible { outline: 2px solid var(--clay); outline-offset: 2px; }
+@media (max-width: 599px) { .how-ext { padding: 0 12px; } }
 
 /* The line between them, with a dot where it meets each block */
 .how-link { position: relative; z-index: 1; align-self: center; height: 8px; }
@@ -532,7 +549,6 @@
 .cta h2 { font-size: clamp(32px, 4vw, 56px); line-height: 1.04; max-width: 14ch; }
 .cta-actions { display: flex; gap: 12px; flex-wrap: wrap; }
 .cta .btn { height: 52px; padding: 0 24px; border-radius: 14px; font-size: 16px; }
-.soon-on-dark { color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .35); }
 .btn-white { background: #fff; color: var(--ink); }
 .btn-white:hover { background: var(--sand); color: var(--ink); }
 .btn-ghost { color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3); }
@@ -560,7 +576,7 @@
 }
 
 @media (max-width: 599px) {
-  .looks-section { padding-top: 48px; }
+  .looks-section { padding-top: 64px; }
   .looks { grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 28px; }
   .look { padding: 22px 0 0 22px; }
   .look figcaption { padding-right: 22px; }
@@ -568,7 +584,7 @@
   .look-shot { margin-top: 18px; }
   .look-shot { width: 118%; }
 
-  .how { padding-top: 64px; }
+  .how { padding-top: 48px; }
   .how-map { margin-top: 28px; }
   .how-core, .how-scripts { padding: 20px 18px; }
   .how-group { padding: 14px; }
