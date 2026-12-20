@@ -1,0 +1,88 @@
+/* The site's colours, light and dark, in one place.
+   Each token is light-dark(<light>, <dark>). The page follows the system theme;
+   theme.js sets data-theme on <html> when the visitor picks one with the toggle. */
+
+:root { color-scheme: light dark; }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+:root {
+  /* Text */
+  --ink: light-dark(#1f1d1a, #ede9e3);
+  --muted: light-dark(#5e5a54, #a39d94);
+
+  /* Backgrounds, from the page up */
+  --paper: light-dark(#ffffff, #141311);       /* page */
+  --sand: light-dark(#ece9e4, #1f1d1a);        /* large panels: hero, looks, how it works */
+  --card: light-dark(#fbfaf7, #292723);        /* cards on sand: terminal, prompts, scripts */
+  --card-sunk: light-dark(#f0ece6, #34312c);   /* inset rows inside a card */
+  --surface: light-dark(#ffffff, #2c2a26);     /* light buttons */
+  --surface-hover: light-dark(#f7f5f2, #36332e);
+  --code-bg: light-dark(#ffffff, #1c1b18);     /* code inside a card */
+
+  /* Lines and dots */
+  --line: light-dark(#dcd8d2, #3a3732);
+  --line-strong: light-dark(#bdb8b0, #5a554e);
+  --dot: light-dark(#c9c4bc, #4a463f);
+  --dot-strong: light-dark(#a9a39a, #6b665e);
+
+  /* Brand */
+  --accent: light-dark(#2f5bea, #8aa5ff);
+  --accent-hover: light-dark(#1f44c4, #b0c3ff);
+  --clay: #d97757;
+  --code-string: light-dark(#a8440d, #f0a070);
+
+  /* Main button: ink on light, inverted on dark */
+  --primary: light-dark(#1f1d1a, #ede9e3);
+  --primary-hover: light-dark(#000000, #ffffff);
+  --on-primary: light-dark(#ffffff, #141311);
+
+  /* Solid dark blocks (browser core, closing card). Dark in both themes. */
+  --solid: light-dark(#1f1d1a, #2a2724);
+  --on-solid: #ffffff;
+
+  /* Shadow colour, as RGB channels: rgb(var(--shadow) / .1) */
+  --shadow: light-dark(31 29 26, 0 0 0);
+}
+
+/* Fallback for browsers without light-dark(): light only. */
+@supports not (color: light-dark(#000, #fff)) {
+  :root {
+    --ink: #1f1d1a; --muted: #5e5a54;
+    --paper: #ffffff; --sand: #ece9e4; --card: #fbfaf7; --card-sunk: #f0ece6;
+    --surface: #ffffff; --surface-hover: #f7f5f2; --code-bg: #ffffff;
+    --line: #dcd8d2; --line-strong: #bdb8b0; --dot: #c9c4bc; --dot-strong: #a9a39a;
+    --accent: #2f5bea; --accent-hover: #1f44c4; --code-string: #a8440d;
+    --primary: #1f1d1a; --primary-hover: #000000; --on-primary: #ffffff;
+    --solid: #1f1d1a; --shadow: 31 29 26;
+  }
+  .theme-toggle { display: none !important; }
+}
+
+/* The toggle in the header: a moon in light mode, a sun in dark mode. */
+.theme-toggle {
+  flex: none;
+  width: 44px; height: 44px;
+  margin-left: -12px; /* sits closer to the download button than the header's gap */
+  display: grid; place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color .15s ease;
+}
+.theme-toggle:hover { background: var(--sand); }
+.theme-toggle svg { width: 20px; height: 20px; }
+.theme-toggle .icon-sun { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .theme-toggle .icon-moon { display: none; }
+  :root:not([data-theme]) .theme-toggle .icon-sun { display: block; }
+}
+:root[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+:root[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+
+@media (max-width: 640px) {
+  .theme-toggle { margin-left: 0; }
+}

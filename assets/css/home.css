@@ -55,10 +55,10 @@
   display: block;
   width: 8px; height: 8px;
   border-radius: 4px;
-  background: #c9c4bc;
+  background: var(--dot);
   transition: width .4s ease, background-color .4s ease;
 }
-.steps button:hover span { background: #a9a39a; }
+.steps button:hover span { background: var(--dot-strong); }
 .steps button.is-done span { background: var(--accent); }
 .steps button.is-current span { width: 28px; background: var(--accent); }
 .steps button:focus-visible { outline-offset: -4px; border-radius: 8px; }
@@ -68,14 +68,14 @@
   padding: 0 16px;
   border: 0;
   border-radius: 12px;
-  background: #fff;
+  background: var(--surface);
   color: var(--ink);
   font: inherit;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
 }
-.play-toggle:hover { background: #f7f5f2; }
+.play-toggle:hover { background: var(--surface-hover); }
 
 /* ---------- Demo: real screenshots + agent terminal ---------- */
 .demo {
@@ -95,7 +95,7 @@
   border-radius: 1.583% / 2.533%;
   outline: 2px solid rgba(217, 119, 87, var(--ring));
   outline-offset: 3px;
-  box-shadow: 0 1px 2px rgba(31, 29, 26, .08), 0 18px 48px rgba(31, 29, 26, .14);
+  box-shadow: 0 1px 2px rgb(var(--shadow) / .08), 0 18px 48px rgb(var(--shadow) / .14);
   isolation: isolate;
   will-change: transform;
 }
@@ -152,9 +152,9 @@
   height: 250px;
   display: flex; flex-direction: column;
   overflow: hidden;
-  background: #fbfaf7;
+  background: var(--card);
   border-radius: 14px;
-  box-shadow: 0 2px 4px rgba(31, 29, 26, .06), 0 30px 70px rgba(31, 29, 26, .22);
+  box-shadow: 0 2px 4px rgb(var(--shadow) / .06), 0 30px 70px rgb(var(--shadow) / .22);
   outline: 2px solid rgba(217, 119, 87, var(--ring, 1));
   outline-offset: 3px;
   font-family: var(--font-mono);
@@ -189,15 +189,15 @@
 }
 .term.is-working .term-hello::before { animation: pulse 600ms ease-in-out infinite alternate; }
 @keyframes pulse { from { opacity: 1; } to { opacity: .35; } }
-.term-past { padding: 6px 10px; border-radius: 6px; background: #f0ece6; color: var(--muted); }
+.term-past { padding: 6px 10px; border-radius: 6px; background: var(--card-sunk); color: var(--muted); }
 .term-past::before { content: "\276F"; }
 .term-input {
   flex: none;
   display: flex; gap: 12px; align-items: flex-start;
   margin: 0 12px 14px;
   padding: 12px 6px;
-  border-top: 1px solid #d9d3c9;
-  border-bottom: 1px solid #d9d3c9;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
   font-size: 21px;
   line-height: 1.15;
 }
@@ -288,9 +288,9 @@
   margin: 0;
   padding: 14px 16px;
   min-height: calc(2 * 1.25em + 28px); /* two lines, so the three cards match */
-  background: #fbfaf7;
+  background: var(--card);
   border-radius: 12px;
-  box-shadow: 0 1px 2px rgba(31, 29, 26, .06), 0 8px 24px rgba(31, 29, 26, .08);
+  box-shadow: 0 1px 2px rgb(var(--shadow) / .06), 0 8px 24px rgb(var(--shadow) / .08);
   font-size: 19px;
   font-weight: 600;
   line-height: 1.25;
@@ -322,7 +322,7 @@
   /* the window's corner, at this crop's scale (38 of 1440 by 960) */
   border-top-left-radius: 2.64% 3.96%;
   overflow: hidden;
-  box-shadow: 0 1px 2px rgba(31, 29, 26, .08), 0 12px 32px rgba(31, 29, 26, .12);
+  box-shadow: 0 1px 2px rgb(var(--shadow) / .08), 0 12px 32px rgb(var(--shadow) / .12);
 }
 .look-shot img { width: 100%; height: 100%; display: block; }
 
@@ -380,9 +380,9 @@
 
 /* The core: solid and sealed */
 .how-core {
-  background: var(--ink);
-  color: #fff;
-  box-shadow: 0 1px 2px rgba(31, 29, 26, .08), 0 12px 32px rgba(31, 29, 26, .16);
+  background: var(--solid);
+  color: var(--on-solid);
+  box-shadow: 0 1px 2px rgb(var(--shadow) / .08), 0 12px 32px rgb(var(--shadow) / .16);
 }
 .how-core .how-head p { color: #c9c4bc; }
 .how-core .how-icon { background: rgba(255, 255, 255, .1); }
@@ -457,7 +457,7 @@
   left: 0; right: 0; top: 50%;
   height: 2px;
   margin-top: -1px;
-  background: #a9a39a;
+  background: var(--dot-strong);
 }
 .how-link::before,
 .how-link::after {
@@ -474,8 +474,8 @@
 
 /* The scripts: light, open, yours to change */
 .how-scripts {
-  background: #fbfaf7;
-  box-shadow: 0 1px 2px rgba(31, 29, 26, .06), 0 8px 24px rgba(31, 29, 26, .08);
+  background: var(--card);
+  box-shadow: 0 1px 2px rgb(var(--shadow) / .06), 0 8px 24px rgb(var(--shadow) / .08);
 }
 .how-scripts .how-head p { color: var(--muted); }
 .how-scripts .how-icon { background: var(--sand); }
@@ -483,7 +483,7 @@
   margin: 0;
   flex: 1;
   border-radius: 12px;
-  background: #fff;
+  background: var(--code-bg);
   box-shadow: inset 0 0 0 1px var(--line);
   overflow: hidden;
 }
@@ -507,7 +507,7 @@
 .how-code pre:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 0 0 12px 12px; }
 .how-code code { font: inherit; }
 .how-code .k { color: var(--accent); }
-.how-code .s { color: #a8440d; }
+.how-code .s { color: var(--code-string); }
 .how-code .f { font-weight: 600; }
 
 /* Stacked: the core on top, the line upright, the scripts below */
@@ -537,8 +537,8 @@
 .cta-wrap { padding-top: 96px; }
 .cta {
   border-radius: var(--radius-lg);
-  background: var(--ink);
-  color: #fff;
+  background: var(--solid);
+  color: var(--on-solid);
   padding: clamp(36px, 6vw, 80px);
   display: flex;
   flex-wrap: wrap;
@@ -549,8 +549,9 @@
 .cta h2 { font-size: clamp(32px, 4vw, 56px); line-height: 1.04; max-width: 14ch; }
 .cta-actions { display: flex; gap: 12px; flex-wrap: wrap; }
 .cta .btn { height: 52px; padding: 0 24px; border-radius: 14px; font-size: 16px; }
-.btn-white { background: #fff; color: var(--ink); }
-.btn-white:hover { background: var(--sand); color: var(--ink); }
+/* on the solid card, which is dark in both themes */
+.btn-white { background: #fff; color: #1f1d1a; }
+.btn-white:hover { background: #ece9e4; color: #1f1d1a; }
 .btn-ghost { color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3); }
 .btn-ghost:hover { color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .6); }
 

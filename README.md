@@ -15,7 +15,8 @@ python3 -m http.server 8000
 ```
 index.html              Landing page
 404.html                Served by GitHub Pages for missing paths (self-contained)
-assets/css/base.css     Shared: tokens, font, reset, buttons, header, footer
+assets/theme/           Colours for light and dark mode (theme.css) and the header toggle (theme.js)
+assets/css/base.css     Shared: font, reset, buttons, header, footer
 assets/css/home.css     Landing page only
 assets/js/hero.js       Hero animation (pauses off-screen, in background tabs and for reduced motion)
 assets/fonts/           Self-hosted Inter (variable, Latin subset)
